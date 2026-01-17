@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GABS Agent Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        .terminal {
+            background: #0d1117;
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .terminal-line {
+            margin: 2px 0;
+            font-size: 13px;
+            font-family: 'Consolas', monospace;
+        }
+
+        .prompt {
+            color: #58a6ff;
+        }
+
+        .error {
+            color: #f85149;
+        }
+
+        .success {
+            color: #3fb950;
+        }
+
+        .warning {
+            color: #d29922;
+        }
+
+        .info {
+            color: #79c0ff;
+        }
+
+        .dim {
+            color: #6e7681;
+        }
+
+        .code-output {
+            background: #161b22;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 3px solid #30363d;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .json {
+            color: #79c0ff;
+        }
+
+        .string {
+            color: #a5d6ff;
+        }
+
+        .number {
+            color: #79c0ff;
+        }
+
+        .key {
+            color: #ff7b72;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #58a6ff;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #161b22;
+            border-top: 1px solid #30363d;
+            padding: 5px 15px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3fb950;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #30363d;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #484f58;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="terminal" id="terminal"></div>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-item">
+            <div class="status-indicator"></div>
+            <span>GABS Agent | @GabsAgent</span>
+        </div>
+        <div class="status-item">
+            <span id="statusText">Running</span>
+            <span class="dim">|</span>
+            <span id="reqCount">0 requests</span>
+        </div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        let requestCount = 0;
+        
+        function addLine(text, className = '') {
+            const line = document.createElement('div');
+            line.className = `terminal-line ${className}`;
+            line.innerHTML = text;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function getTimestamp() {
+            return new Date().toISOString();
+        }
+
+        function randomDelay(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        async function runAgent() {
+            addLine('<span class="dim">='.repeat(80) + '</span>');
+            addLine('<span class="success">GABS Agent v2.3.1 - LLM-Powered X Monitor</span>');
+            addLine('<span class="dim">Agent Handle: @GabsAgent</span>');
+            addLine('<span class="dim">Instance ID: gabs-prod-us-east-1a-7f4d9c</span>');
+            addLine('<span class="dim">='.repeat(80) + '</span>');
+            addLine('');
+
+            await sleep(300);
+            addLine('<span class="prompt">[INIT]</span> Loading configuration...');
+            await sleep(400);
+            
+            addLine('<div class="code-output">{\n' +
+                '  <span class="key">"api_endpoint"</span>: <span class="string">"https://api.twitter.com/2"</span>,\n' +
+                '  <span class="key">"model"</span>: <span class="string">"gpt-4-turbo-2024-04-09"</span>,\n' +
+                '  <span class="key">"search_query"</span>: <span class="string">"@GabsAgent OR #GabsAgent"</span>,\n' +
+                '  <span class="key">"poll_interval"</span>: <span class="number">30000</span>,\n' +
+                '  <span class="key">"max_tokens"</span>: <span class="number">2048</span>,\n' +
+                '  <span class="key">"temperature"</span>: <span class="number">0.7</span>\n' +
+                '}</div>');
+
+            await sleep(500);
+            addLine('<span class="success">[INIT]</span> Configuration loaded successfully');
+            addLine('<span class="prompt">[AUTH]</span> Authenticating with X API...');
+            await sleep(600);
+            addLine('<span class="success">[AUTH]</span> Bearer token validated');
+            await sleep(300);
+            addLine('<span class="prompt">[LLM]</span> Initializing language model...');
+            await sleep(800);
+            addLine('<span class="success">[LLM]</span> Model loaded: gpt-4-turbo (128k context)');
+            addLine('');
+            
+            // Main monitoring loop
+            while(true) {
+                await monitoringCycle();
+                await sleep(randomDelay(8000, 15000));
+            }
+        }
+
+        async function monitoringCycle() {
+            requestCount++;
+            document.getElementById('reqCount').textContent = `${requestCount} requests`;
+            
+            const timestamp = getTimestamp();
+            addLine('<span class="dim">' + '─'.repeat(80) + '</span>');
+            addLine(`<span class="info">[${timestamp}]</span> <span class="prompt">Starting scan cycle #${requestCount}</span>`);
+            
+            await sleep(400);
+            addLine('<span class="dim">[HTTP]</span> GET https://api.twitter.com/2/tweets/search/recent');
+            
+            await sleep(randomDelay(200, 600));
+            const statusCode = Math.random() > 0.05 ? 200 : 429;
+            
+            if (statusCode === 200) {
+                const tweetCount = randomDelay(0, 8);
+                addLine(`<span class="success">[HTTP]</span> 200 OK - ${tweetCount} tweets retrieved (${randomDelay(234, 892)}ms)`);
+                
+                if (tweetCount > 0) {
+                    await sleep(300);
+                    addLine(`<span class="prompt">[PROC]</span> Processing ${tweetCount} new mention${tweetCount > 1 ? 's' : ''}...`);
+                    
+                    for (let i = 0; i < Math.min(tweetCount, 3); i++) {
+                        await sleep(randomDelay(400, 800));
+                        await processTweet(i);
+                    }
+                } else {
+                    await sleep(200);
+                    addLine('<span class="dim">[PROC]</span> No new mentions found');
+                }
+            } else {
+                addLine(`<span class="error">[HTTP]</span> ${statusCode} Rate Limit Exceeded`);
+                addLine('<span class="warning">[WAIT]</span> Backing off for 60 seconds...');
+            }
+            
+            await sleep(300);
+            addLine(`<span class="success">[DONE]</span> Cycle complete - next scan in ${randomDelay(25, 35)}s`);
+            addLine('');
+        }
+
+        async function processTweet(index) {
+            const tweetId = Math.random().toString(36).substring(2, 15);
+            const users = ['alex_dev', 'sarah_ml', 'cryptowhale99', 'ai_researcher', 'techbro2024', 'data_scientist_anna'];
+            const user = users[Math.floor(Math.random() * users.length)];
+            
+            addLine(`<span class="dim">  ├─ Tweet ID: ${tweetId}</span>`);
+            addLine(`<span class="dim">  ├─ Author: @${user}</span>`);
+            
+            await sleep(300);
+            addLine(`<span class="info">  ├─ [LLM]</span> Analyzing sentiment and context...`);
+            
+            await sleep(randomDelay(600, 1200));
+            
+            const sentiments = ['positive', 'neutral', 'question', 'negative'];
+            const sentiment = sentiments[Math.floor(Math.random() * sentiments.length)];
+            const confidence = (0.75 + Math.random() * 0.24).toFixed(2);
+            
+            addLine('<div class="code-output" style="margin-left: 20px;">' +
+                '{\n' +
+                `  <span class="key">"sentiment"</span>: <span class="string">"${sentiment}"</span>,\n` +
+                `  <span class="key">"confidence"</span>: <span class="number">${confidence}</span>,\n` +
+                `  <span class="key">"requires_response"</span>: <span class="number">${sentiment === 'question' ? 'true' : 'false'}</span>,\n` +
+                `  <span class="key">"topics"</span>: [<span class="string">"AI"</span>, <span class="string">"automation"</span>],\n` +
+                `  <span class="key">"processing_time_ms"</span>: <span class="number">${randomDelay(450, 1150)}</span>\n` +
+                '}</div>');
+            
+            if (sentiment === 'question') {
+                await sleep(400);
+                addLine(`<span class="success">  └─ [ACTION]</span> Response queued for generation`);
+            } else {
+                addLine(`<span class="dim">  └─ [SKIP]</span> No action required`);
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Start the agent
+        runAgent();
+    </script>
+</body>
+</html>
